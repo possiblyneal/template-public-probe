@@ -8,18 +8,19 @@ next template update (`/repo-builder`) carry it. This repository's own instructi
 Use these instead of per-language tools. `check` and `fix` run for every language present and report `pass`, `not-applicable`, `unavailable`, or `FAIL`.
 
 - `scripts/check` — the full local gate, a superset of CI except the pull request's changelog check: doctor, structure, then lint, format, type check, test, and build with the script tests beside
-  them, security audit, pre-commit over every file. Prints only the Result table, with the full run in `tmp/check.log`; `--verbose` streams everything; `--fast`, the commit-time gate, leaves `build`
+  them, security audit, pre-commit over every file. Prints the Result table and elapsed wall times, with the full run in `tmp/check.log`; overlapping timings are not additive. `--verbose` streams everything;
+  `--fast`, the commit-time gate, leaves `build`
   to CI and so is no superset of it
 - `scripts/fix` — lint autofix, then formatting
-- `scripts/summarize <command…>` — run a check and print only its Result table, then a verdict line of its exit status and a count per state; read `ci` and other commands through this, since
-  `check` already does
+- `scripts/summarize <command…>` — run a check and print its Result table, any elapsed summary, and a verdict line with its exit status and counts by state; read `ci` and other commands through
+  this, since `check` already does
 - `scripts/run [unit] [--entry <name>] [-- args…]` — start a unit; the unit name is required when `apps/` holds several
 
 `ls scripts/` lists the rest, such as `doctor`, `integration`, and `package`.
 
 ### Layout
 
-`scripts/check` fails on any of these; pre-commit runs `scripts/structure` over the placement rules, and the line and block length of every `CLAUDE.md`, on each commit.
+`scripts/check` fails on any of these; pre-commit runs `scripts/structure` over the placement rules on each commit.
 
 - Root holds only `apps/`, `docs/`, `libs/`, `scripts/`, `tests/`, `tools/`, `deploy/`, `assets/`, `config/`, `examples/`, `vendor/`, `tmp/`, the toolchain folders below, and the dot-folders
   `.claude/`, `.github/`, `.devcontainer/`.
@@ -58,25 +59,25 @@ Every unit has a `.unit.json` at its root, never at a domain's:
 - `ships.kind`: `executable`, `quadlet`, or `none`. `ships.targets` (`linux-amd64`, `macos-arm64`) is required for `executable` and rejected otherwise.
 - Any pairing of `run` and `ships` is valid.
 
-## Purpose
+## Purpose & Tradeoffs
 
 A throwaway verification target, generated from `possiblyneal/template` at `8860a8b`. It exists to prove the four paths a generate takes only against a **public** destination;
 `docs/adrs/0001-keep-the-probe-unit-languageless.md` names them. Nothing here is a product.
 
 ## Ownership
 
-## Local Contracts
+## Child Index
+
+- `apps/probe/` — the single deployable: a placeholder skeleton for the verification this repository exists to run, with no language selected and no `CLAUDE.md` of its own.
+  `docs/adrs/0001-keep-the-probe-unit-languageless.md` records why no constraint binds
+
+## Contracts
 
 ### Expected initial state
 
 There is no root manifest, so `scripts/check` reports `No project manifest found, so there is nothing to check yet` and every language check has nothing to run. `scripts/doctor` passes rather than
 complaining, for the reason `docs/adrs/0001-keep-the-probe-unit-languageless.md` gives under Consequences. That is the state the ADR decided, not a defect.
 
-## Work Guidance
+## Execution & Escalation
 
-## Verification
-
-## Child Index
-
-- `apps/probe/` — the single deployable: a placeholder skeleton for the verification this repository exists to run, with no language selected and no `CLAUDE.md` of its own.
-  `docs/adrs/0001-keep-the-probe-unit-languageless.md` records why no constraint binds
+## Commands & Verification
